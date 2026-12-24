@@ -119,8 +119,7 @@ struct buffer* buffer_create_dmabuf(int width, int height, uint32_t format, uint
 		self->bo = gbm_bo_create(gbm_device, width, height, format,
 				GBM_BO_USE_RENDERING);
 	} else {
-		int count = gbm_device_get_format_modifier_plane_count(gbm_device, format, self->modifier);
-		self->bo = gbm_bo_create_with_modifiers2(gbm_device, width, height, format, &self->modifier, count,
+		self->bo = gbm_bo_create_with_modifiers2(gbm_device, width, height, format, &self->modifier, 1,
 				GBM_BO_USE_RENDERING);
 	};
 	if (!self->bo)
