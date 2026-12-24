@@ -267,8 +267,10 @@ static void fbo_from_gbm_bo(struct fbo_info* dst, struct gbm_bo* bo)
 			gbm_bo_get_offset(bo, 0));
 	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_PITCH_EXT,
 			gbm_bo_get_stride(bo));
-	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT, mod_lo);
-	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT, mod_hi);
+	if (mod != DRM_FORMAT_MOD_INVALID) {
+		append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT, mod_lo);
+		append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT, mod_hi);
+	}
 
 	attr[index++] = EGL_NONE;
 
