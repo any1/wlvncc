@@ -327,20 +327,23 @@ static void dmabuf_attr_append_planes(EGLint* dst, int* index,
 {
 	struct AVDRMPlaneDescriptor *plane;
 	struct AVDRMObjectDescriptor *obj;
+	int p = 0;
 
 	for (int i = 0; i < desc->nb_layers; ++i) {
-		assert(desc->layers[i].nb_planes == 1);
+		for (int j = 0; j < desc->layers[i].nb_planes; ++j) {
+			assert(p < 4);
+			plane = &desc->layers[i].planes[j];
+			obj = &desc->objects[plane->object_index];
 
-		plane = &desc->layers[i].planes[0];
-		obj = &desc->objects[plane->object_index];
-
-		append_attr(dst, index, plane_fd_key(i), obj->fd);
-		append_attr(dst, index, plane_offset_key(i), plane->offset);
-		append_attr(dst, index, plane_pitch_key(i), plane->pitch);
-		append_attr(dst, index, plane_modifier_lo_key(i),
-				obj->format_modifier);
-		append_attr(dst, index, plane_modifier_hi_key(i),
-				obj->format_modifier >> 32);
+			append_attr(dst, index, plane_fd_key(p), obj->fd);
+			append_attr(dst, index, plane_offset_key(p), plane->offset);
+			append_attr(dst, index, plane_pitch_key(p), plane->pitch);
+			append_attr(dst, index, plane_modifier_lo_key(p),
+					obj->format_modifier);
+			append_attr(dst, index, plane_modifier_hi_key(p),
+					obj->format_modifier >> 32);
+			++p;
+		}
 	}
 }
 
