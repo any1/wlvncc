@@ -267,8 +267,10 @@ static void fbo_from_gbm_bo(struct fbo_info* dst, struct gbm_bo* bo)
 			gbm_bo_get_offset(bo, 0));
 	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_PITCH_EXT,
 			gbm_bo_get_stride(bo));
-	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT, mod_lo);
-	append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT, mod_hi);
+	if (mod != DRM_FORMAT_MOD_INVALID) {
+		append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT, mod_lo);
+		append_attr(attr, &index, EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT, mod_hi);
+	}
 
 	attr[index++] = EGL_NONE;
 
@@ -325,20 +327,23 @@ static void dmabuf_attr_append_planes(EGLint* dst, int* index,
 {
 	struct AVDRMPlaneDescriptor *plane;
 	struct AVDRMObjectDescriptor *obj;
+	int p = 0;
 
 	for (int i = 0; i < desc->nb_layers; ++i) {
-		assert(desc->layers[i].nb_planes == 1);
+		for (int j = 0; j < desc->layers[i].nb_planes; ++j) {
+			assert(p < 4);
+			plane = &desc->layers[i].planes[j];
+			obj = &desc->objects[plane->object_index];
 
-		plane = &desc->layers[i].planes[0];
-		obj = &desc->objects[plane->object_index];
-
-		append_attr(dst, index, plane_fd_key(i), obj->fd);
-		append_attr(dst, index, plane_offset_key(i), plane->offset);
-		append_attr(dst, index, plane_pitch_key(i), plane->pitch);
-		append_attr(dst, index, plane_modifier_lo_key(i),
-				obj->format_modifier);
-		append_attr(dst, index, plane_modifier_hi_key(i),
-				obj->format_modifier >> 32);
+			append_attr(dst, index, plane_fd_key(p), obj->fd);
+			append_attr(dst, index, plane_offset_key(p), plane->offset);
+			append_attr(dst, index, plane_pitch_key(p), plane->pitch);
+			append_attr(dst, index, plane_modifier_lo_key(p),
+					obj->format_modifier);
+			append_attr(dst, index, plane_modifier_hi_key(p),
+					obj->format_modifier >> 32);
+			++p;
+		}
 	}
 }
 
