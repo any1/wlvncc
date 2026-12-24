@@ -315,11 +315,13 @@ static void handle_tranche_formats(void* data,
 		switch (format_table[*index].format) {
 		case DRM_FORMAT_XRGB8888:
 		case DRM_FORMAT_XBGR8888:
-			switch (format_table[*index].modifier) {
-			case DRM_FORMAT_MOD_INVALID:
-			case DRM_FORMAT_MOD_LINEAR:
+			if (format_table[*index].modifier == DRM_FORMAT_MOD_LINEAR) {
 				dmabuf_format = format_table[*index].format;
-				dmabuf_modifier = format_table[*index].modifier;
+				dmabuf_modifier = DRM_FORMAT_MOD_LINEAR;
+			} else if (format_table[*index].modifier == DRM_FORMAT_MOD_INVALID &&
+					dmabuf_format == DRM_FORMAT_INVALID) {
+				dmabuf_format = format_table[*index].format;
+				dmabuf_modifier = DRM_FORMAT_MOD_INVALID;
 			}
 		}
 	}
